@@ -1,9 +1,8 @@
-name: Hayaa Auto Android Build
+name: Hayaa APK Builder
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -17,34 +16,31 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Java
+      - name: Java Setup
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Flutter
+      - name: Flutter Setup
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.29.3'
           channel: stable
           cache: true
 
       - name: Flutter Version
         run: flutter --version
 
-      - name: Install Dependencies
+      - name: Dependencies
         run: flutter pub get
 
-      - name: Fix JCenter
-        run: |
-          find android "$HOME/.pub-cache" -type f -name "*.gradle" -exec sed -i 's/jcenter()/mavenCentral()/g' {} +
-
-      - name: Build Release APK
-        run: flutter build apk --release
+      - name: Build Debug APK
+        run: flutter build apk --debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: HAYAA-RELEASE-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: HAYAA-DEBUG-APK
+          path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
